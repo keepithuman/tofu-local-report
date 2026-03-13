@@ -1,0 +1,47 @@
+decorators:
+  - name: tofu-local-report
+    schema:
+      $id: tofu-local-report
+      $schema: https://json-schema.org/draft/202012/schema
+      properties:
+        report_name:
+          type: string
+          description: "Name for the report"
+          default: "network-audit"
+          examples: ["network-audit", "security-scan", "compliance-check"]
+        environment:
+          type: string
+          description: "Target environment"
+          enum: ["dev", "staging", "production"]
+          default: "dev"
+        device_count:
+          type: number
+          description: "Number of devices in scope"
+          default: 1
+          minimum: 1
+      required:
+        - report_name
+        - environment
+      type: object
+      additionalProperties: false
+
+repositories:
+  - name: tofu-local-report-repo
+    url: https://github.com/keepithuman/tofu-local-report.git
+    reference: main
+
+services:
+  - name: tofu-local-report
+    type: opentofu-plan
+    description: Generates a local JSON report file using OpenTofu local provider
+    working-directory: infra
+    repository: tofu-local-report-repo
+    decorator: tofu-local-report
+    action: apply
+    vars: []
+    var-files: []
+    state-file: null
+    tags:
+      - demo
+      - opentofu
+      - report
